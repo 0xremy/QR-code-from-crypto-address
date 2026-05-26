@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bulk Crypto QR Code Generator | Premium Wallet Utilities</title>
+  <meta name="description" content="Generate customizable QR codes for multiple cryptocurrency addresses simultaneously. Supports auto-detection, list view, and grid view.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Ambient background glow elements -->
+  <div class="ambient-glow" id="glow1"></div>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo-section">
+        <div class="logo-icon">
+          <i data-lucide="qr-code"></i>
+        </div>
+        <div class="logo-text">
+          <h1>CryptoQR Pro</h1>
+          <p>Bulk Address QR Visualizer & Generator</p>
+        </div>
+      </div>
+      
+      <div class="header-actions">
+        <button class="btn btn-icon-only" id="themeToggleBtn" title="Toggle Theme" aria-label="Toggle dark/light theme">
+          <i data-lucide="sun" id="themeSunIcon" style="display: none;"></i>
+          <i data-lucide="moon" id="themeMoonIcon"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Dashboard Grid -->
+    <main class="dashboard-grid">
+      <!-- Sidebar Control Panel -->
+      <section class="sidebar-panel">
+        
+        <!-- Input Card -->
+        <div class="panel-card" id="inputCard">
+          <h2 class="card-title">
+            <i data-lucide="text-cursor-input"></i> Address Input
+          </h2>
+          
+          <div class="form-group">
+            <label class="form-label" for="addressesTextarea">
+              <span>Paste Crypto Addresses (one per line)</span>
+              <span class="input-count-badge" id="parsedCountBadge">0 parsed</span>
+            </label>
+            <div class="textarea-wrapper">
+              <textarea 
+                id="addressesTextarea" 
+                class="address-textarea" 
+                placeholder="Paste addresses here...&#10;0x71C7656EC7ab88b098defB751B7401B5f6d8976F (ETH)&#10;1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa (BTC)&#10;HN7cAB2182ja7676v4859aSDf898asDF (SOL)" 
+                spellcheck="false"
+              ></textarea>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="networkSelector">Default Network</label>
+            <select id="networkSelector" class="select-input">
+              <option value="auto" selected>✨ Auto-Detect Coins (Recommended)</option>
+              <option value="btc">Bitcoin (BTC)</option>
+              <option value="eth">Ethereum / EVM (ETH, BSC, MATIC, etc.)</option>
+              <option value="sol">Solana (SOL)</option>
+              <option value="sui">Sui (SUI)</option>
+              <option value="ada">Cardano (ADA)</option>
+              <option value="ltc">Litecoin (LTC)</option>
+              <option value="doge">Dogecoin (DOGE)</option>
+              <option value="xrp">Ripple (XRP)</option>
+              <option value="trx">TRON (TRX)</option>
+              <option value="generic">Plain Text / Custom URL</option>
+            </select>
+          </div>
+
+          <div class="customizer-row">
+            <button class="btn btn-primary" id="generateBtn" style="grid-column: span 2;">
+              <i data-lucide="play"></i> Generate QR Codes
+            </button>
+            <button class="btn" id="loadDemoBtn" title="Load sample addresses">
+              <i data-lucide="sparkles"></i> Demo
+            </button>
+            <button class="btn btn-danger" id="clearBtn" title="Reset fields">
+              <i data-lucide="trash-2"></i> Clear
+            </button>
+          </div>
+        </div>
+
+        <!-- Customizer Card -->
+        <div class="panel-card" id="customizerCard">
+          <h2 class="card-title">
+            <i data-lucide="sliders"></i> Customize QR Style
+          </h2>
+
+          <div class="customizer-row">
+            <!-- QR Foreground Picker -->
+            <div class="color-picker-group">
+              <input type="color" id="qrColorDark" value="#000000">
+              <div class="color-picker-label">
+                <span>Foreground</span>
+                <span id="darkColorHex">#000000</span>
+              </div>
+            </div>
+            <!-- QR Background Picker -->
+            <div class="color-picker-group">
+              <input type="color" id="qrColorLight" value="#ffffff">
+              <div class="color-picker-label">
+                <span>Background</span>
+                <span id="lightColorHex">#FFFFFF</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Error Correction Level -->
+          <div class="form-group">
+            <label class="form-label" for="qrEcl">
+              <span>Error Correction</span>
+              <span id="eclDisplay" class="input-count-badge">High (H)</span>
+            </label>
+            <select id="qrEcl" class="select-input">
+              <option value="L">Low (L - 7% recovery)</option>
+              <option value="M">Medium (M - 15% recovery)</option>
+              <option value="Q">Quarter (Q - 25% recovery)</option>
+              <option value="H" selected>High (H - 30% recovery, best for logo overlays)</option>
+            </select>
+          </div>
+
+          <!-- Logo Overlay Switch -->
+          <div class="toggle-group">
+            <div class="toggle-label">
+              <span class="toggle-title">Coin Logo Overlay</span>
+              <span class="toggle-desc">Draw coin logo in the center of QR</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="logoOverlayToggle" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <!-- QR Size Slider -->
+          <div class="slider-group">
+            <div class="slider-header">
+              <span>QR Base Size</span>
+              <span id="sizeSliderVal">256px</span>
+            </div>
+            <input type="range" id="qrSizeSlider" class="range-input" min="128" max="512" step="32" value="256">
+          </div>
+        </div>
+      </section>
+
+      <!-- Main Display Panel -->
+      <section class="main-display-panel">
+        
+        <!-- Control bar (Hidden when empty) -->
+        <div class="control-bar" id="resultControlBar" style="display: none;">
+          <!-- Left: Segmented Switcher -->
+          <div class="segmented-control">
+            <button class="control-tab-btn active" id="modeInspectBtn" data-mode="inspect">
+              <i data-lucide="layout-list"></i> Option 1: Inspect List
+            </button>
+            <button class="control-tab-btn" id="modeGridBtn" data-mode="grid">
+              <i data-lucide="layout-grid"></i> Option 2: Grid View
+            </button>
+          </div>
+
+          <!-- Right: Grid Controls & Bulk Actions -->
+          <div class="view-actions">
+            <!-- Grid Density Control (Only visible in grid mode) -->
+            <div class="segmented-control" id="gridDensityControl" style="display: none;">
+              <button class="control-tab-btn" id="densitySm" title="Small Cards"><i data-lucide="grid-3x3"></i></button>
+              <button class="control-tab-btn active" id="densityMd" title="Medium Cards"><i data-lucide="grid-2x2"></i></button>
+              <button class="control-tab-btn" id="densityLg" title="Large Cards"><i data-lucide="stretch-horizontal"></i></button>
+            </div>
+
+
+          </div>
+        </div>
+
+        <!-- Empty State Container -->
+        <div class="empty-state" id="emptyState">
+          <div class="empty-icon">
+            <i data-lucide="qr-code"></i>
+          </div>
+          <h3>Generate QR Cards</h3>
+          <p>Paste multiple wallet addresses on the left control panel, choose standard options, and tap "Generate QR Codes" to begin visualizing.</p>
+          <button class="btn btn-primary" id="emptyLoadDemoBtn">
+            <i data-lucide="sparkles"></i> Try Sample Wallet Set
+          </button>
+        </div>
+
+        <!-- OPTION 1: Master-Detail List View Container -->
+        <div class="view-section" id="viewInspectContainer">
+          <div class="master-detail-layout">
+            <!-- Address Navigation List -->
+            <div class="master-list-card" id="masterNavList" role="tablist" aria-label="Generated addresses">
+              <!-- Dynamically populated -->
+            </div>
+            
+            <!-- Address Inspector Pane -->
+            <div class="detail-panel" id="detailInspectorPanel">
+              <div class="detail-card" id="activeInspectCard">
+                <!-- Dynamically populated card -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- OPTION 2: Grid View Container -->
+        <div class="view-section" id="viewGridContainer">
+          <div class="grid-container grid-md" id="qrDisplayGrid">
+            <!-- Dynamically populated cards -->
+          </div>
+        </div>
+
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <div class="footer-privacy">
+        <i data-lucide="shield-check"></i> Zero-Knowledge App. All generations and validations take place entirely client-side.
+      </div>
+      <p>CryptoQR Pro &copy; 2026. Made with ❤️ for crypto developers and users.</p>
+    </footer>
+  </div>
+
+  <!-- Toast Notification System -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <!-- Core JavaScript Libraries via Modern High-Performance CDNs -->
+  <!-- Lucide Icons for clean visuals -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- NPM Standard QRCode.js Canvas Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1/build/qrcode.min.js"></script>
+  <!-- Application Logic -->
+  <script src="app.js"></script>
+</body>
+</html>
