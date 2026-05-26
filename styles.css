@@ -250,14 +250,18 @@ body {
 /* Dashboard Core Layout */
 .dashboard-grid {
   display: grid;
-  grid-template-columns: 380px 1fr;
+  grid-template-columns: var(--sidebar-width, minmax(280px, 33vw)) 2fr;
   gap: 24px;
   flex-grow: 1;
+  position: relative;
 }
 
 @media (max-width: 1024px) {
   .dashboard-grid {
     grid-template-columns: 1fr;
+  }
+  .resize-handle {
+    display: none;
   }
 }
 
@@ -266,6 +270,54 @@ body {
   display: flex;
   flex-direction: column;
   gap: 20px;
+  position: relative;
+  min-width: 280px;
+}
+
+/* Resizable Drag Handle */
+.resize-handle {
+  position: absolute;
+  top: 0;
+  right: -15px;
+  width: 8px;
+  height: 100%;
+  cursor: col-resize;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity var(--transition-fast);
+}
+
+.resize-handle::before {
+  content: '';
+  width: 3px;
+  height: 40px;
+  background: var(--border-color);
+  border-radius: 2px;
+  transition: all var(--transition-fast);
+}
+
+.resize-handle:hover::before,
+.resize-handle:active::before {
+  background: var(--primary);
+  height: 60px;
+  box-shadow: 0 0 8px var(--primary-glow);
+}
+
+/* When dragging, show a visual indicator across the full height */
+.resize-handle.dragging::before {
+  background: var(--primary);
+  height: 100%;
+  width: 4px;
+  box-shadow: 0 0 12px var(--primary-glow);
+}
+
+/* Prevent text selection during drag */
+body.resizing {
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: col-resize;
 }
 
 .panel-card {

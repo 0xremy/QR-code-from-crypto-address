@@ -190,6 +190,9 @@ function initUIComponents() {
   densityMd.addEventListener('click', () => changeGridDensity('md'));
   densityLg.addEventListener('click', () => changeGridDensity('lg'));
   
+  // -- Sidebar Resize Drag Handle --
+  initSidebarResize();
+
   // -- Utility actions --
   themeToggleBtn.addEventListener('click', toggleTheme);
 }
@@ -1032,6 +1035,79 @@ function saveStateToCache() {
   } catch (err) {
     console.error("Local storage saving failed", err);
   }
+}
+
+// --- Sidebar Resize Drag Handle ---
+function initSidebarResize() {
+  const handle = document.getElementById('sidebarResizeHandle');
+  const dashboard = document.querySelector('.dashboard-grid');
+  
+  if (!handle || !dashboard) return;
+  
+  // Restore saved width
+  const savedWidth = localStorage.getItem('cryptoqr_sidebarWidth');
+  if (savedWidth) {
+    dashboard.style.setProperty('--sidebar-width', savedWidth);
+  }
+  
+  let isDragging = false;
+  let startX = 0;
+  let startWidth = 0;
+  
+  function onMouseDown(e) {
+    isDragging = true;
+    startX = e.clientX;
+    
+    // Get current sidebar width (computed pixel value)
+    const sidebar = document.querySelector('.sidebar-panel');
+    startWidth = sidebar.getBoundingClientRect().width;
+    
+    handle.classList.add('dragging');
+    document.body.classList.add('resizing');
+    
+    document.addEventListener('mousemove', onMouseMove);
+    document.addEventListener('mouseup', onMouseUp);
+    e.preventDefault();
+  }
+  
+  function onMouseMove(e) {
+    if (!isDragging) return;
+    
+    const deltaX = e.clientX - startX;
+    const newWidth = Math.max(280, Math.min(800, startWidth + deltaX));
+    
+    dashboard.style.setProperty('--sidebar-width', `${newWidth}px`);
+  }
+  
+  function onMouseUp() {
+    if (!isDragging) return;
+    isDragging = false;
+    
+    handle.classList.remove('dragging');
+    document.body.classList.remove('resizing');
+    
+    document.removeEventListener('mousemove', onMouseMove);
+    document.removeEventListener('mouseup', onMouseUp);
+    
+    // Save to localStorage
+    const width = dashboard.style.getPropertyValue('--sidebar-width');
+    if (width) {
+      localStorage.setItem('cryptoqr_sidebarWidth', width);
+    }
+  }
+  
+  handle.addEventListener('mousedown', onMouseDown);
+  
+  // Also support touch devices
+  handle.addEventListener('touchstart', (e) => {
+    const touch = e.touches[0];
+    const mouseEvent = new MouseEvent('mousedown', {
+      clientX: touch.clientX,
+      clientY: touch.clientY,
+    });
+    handle.dispatchEvent(mouseEvent);
+    e.preventDefault();
+  }, { passive: false });
 }
 
 async function loadCachedState() {
